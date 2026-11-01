@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0CC9EEAC9294865F50752D7E /* CaptureViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DB812B2A6132756ADF5F10 /* CaptureViewModel.swift */; };
 		0F18C78FCF5A733EA38979A8 /* CardsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC88C947FFA087149663A2D /* CardsStore.swift */; };
+		102F389ACAA00FE6131DB686 /* ReviewRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */; };
 		10C5AB482FF047C13D503BD9 /* FirebaseClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11809452F24FE069AFD38A4E /* FirebaseClients.swift */; };
 		110CABE27C6BDC0A4D6C1B26 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE7288C74AF2D30BC087C4B /* LibraryView.swift */; };
 		17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE23BEC16BF39D4BB8D66D57 /* RemimbersApp.swift */; };
@@ -16,7 +17,9 @@
 		1E3276FE55C1C31A528D3CE4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */; };
 		4456157AD341627C7213F899 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */; };
 		499D916D1DFF294BE5E63683 /* TranscribeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D500D5F4A206EE2CBDC1939E /* TranscribeClient.swift */; };
+		4E505A0AB40B42AE4B5D73CF /* RemimbersFSRSBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 8737A3B6B64B67550F3D66FF /* RemimbersFSRSBridge.js */; };
 		5FF140CA7BB4B6E25B7CD419 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8401446360FB889FE7CCEC40 /* FirebaseAuth */; };
+		5FF33420A3383668D8AA0056 /* FSRSBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91231F33C355DF2F1061002 /* FSRSBridge.swift */; };
 		670BD11D1D694599DB1CD698 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1AE3BE46EA54C947C10A4CE7 /* FirebaseFirestore */; };
 		73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582A168D9C99068C46CFCE5D /* Notes.swift */; };
 		73E329A76C19DCC92CAD3A97 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139EA4FF35E89E44F8AA53F1 /* AuthGateView.swift */; };
@@ -25,6 +28,9 @@
 		8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE56B7F0B8A1D4816342184 /* ContentView.swift */; };
 		A53170C13212A8F3256FA1C0 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6B907E7F9218AE00BCDE5B0E /* GoogleSignInSwift */; };
 		AAD5C18E04950EA971BCE029 /* CardStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65CD5F13A214B89646ECFE8 /* CardStats.swift */; };
+		AD53C42386391B868463B5CE /* TextReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */; };
+		B49AC57C88C0FECF2538A0A8 /* TextReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664704070877C14A61D85885 /* TextReviewView.swift */; };
+		B6D1106550E8357D64EA3CCB /* ts-fsrs.umd.js in Resources */ = {isa = PBXBuildFile; fileRef = C969B6EE0E7B892286D8E516 /* ts-fsrs.umd.js */; };
 		BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */; };
 		CFD1869BEC2C963CAEEE7BEC /* Flashcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */; };
 		EFC73CF4F729A391D603BC69 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = CEB041D7DBFC53B8F28AB37C /* GoogleSignIn */; };
@@ -40,15 +46,21 @@
 		4FC88C947FFA087149663A2D /* CardsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsStore.swift; sourceTree = "<group>"; };
 		582A168D9C99068C46CFCE5D /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
 		63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingCaptureStore.swift; sourceTree = "<group>"; };
+		664704070877C14A61D85885 /* TextReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReviewView.swift; sourceTree = "<group>"; };
+		6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRepository.swift; sourceTree = "<group>"; };
+		80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReviewViewModel.swift; sourceTree = "<group>"; };
+		8737A3B6B64B67550F3D66FF /* RemimbersFSRSBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = RemimbersFSRSBridge.js; sourceTree = "<group>"; };
 		933C4E8550789FD62B661094 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
 		9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		A2DB812B2A6132756ADF5F10 /* CaptureViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureViewModel.swift; sourceTree = "<group>"; };
 		BBE56B7F0B8A1D4816342184 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		BFE7288C74AF2D30BC087C4B /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		C969B6EE0E7B892286D8E516 /* ts-fsrs.umd.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "ts-fsrs.umd.js"; sourceTree = "<group>"; };
 		D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flashcard.swift; sourceTree = "<group>"; };
 		D500D5F4A206EE2CBDC1939E /* TranscribeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscribeClient.swift; sourceTree = "<group>"; };
 		D65CD5F13A214B89646ECFE8 /* CardStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStats.swift; sourceTree = "<group>"; };
 		D6BAD33FA830DB4167C3059A /* AddCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCardView.swift; sourceTree = "<group>"; };
+		D91231F33C355DF2F1061002 /* FSRSBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSBridge.swift; sourceTree = "<group>"; };
 		DE23BEC16BF39D4BB8D66D57 /* RemimbersApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemimbersApp.swift; sourceTree = "<group>"; };
 		EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -77,6 +89,18 @@
 			);
 			sourceTree = "<group>";
 		};
+		25D1B99E414137FD957E6461 /* Review */ = {
+			isa = PBXGroup;
+			children = (
+				D91231F33C355DF2F1061002 /* FSRSBridge.swift */,
+				6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */,
+				664704070877C14A61D85885 /* TextReviewView.swift */,
+				80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */,
+				46B908398CA6A1473A321364 /* Resources */,
+			);
+			path = Review;
+			sourceTree = "<group>";
+		};
 		3E5BD7DE4A69B4973A7E9C7A /* Remimbers */ = {
 			isa = PBXGroup;
 			children = (
@@ -88,8 +112,18 @@
 				9F41AFC8A18A05324FFADAE9 /* Capture */,
 				A26F5381A257ED8984F4CBFE /* Firebase */,
 				97B8F84404E2498A449CF481 /* Library */,
+				25D1B99E414137FD957E6461 /* Review */,
 			);
 			path = Remimbers;
+			sourceTree = "<group>";
+		};
+		46B908398CA6A1473A321364 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8737A3B6B64B67550F3D66FF /* RemimbersFSRSBridge.js */,
+				C969B6EE0E7B892286D8E516 /* ts-fsrs.umd.js */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		5EAD64919DF9E696E9A4DDD2 /* Products */ = {
@@ -209,6 +243,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				1E3276FE55C1C31A528D3CE4 /* GoogleService-Info.plist in Resources */,
+				4E505A0AB40B42AE4B5D73CF /* RemimbersFSRSBridge.js in Resources */,
+				B6D1106550E8357D64EA3CCB /* ts-fsrs.umd.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -228,12 +264,16 @@
 				AAD5C18E04950EA971BCE029 /* CardStats.swift in Sources */,
 				0F18C78FCF5A733EA38979A8 /* CardsStore.swift in Sources */,
 				8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */,
+				5FF33420A3383668D8AA0056 /* FSRSBridge.swift in Sources */,
 				10C5AB482FF047C13D503BD9 /* FirebaseClients.swift in Sources */,
 				CFD1869BEC2C963CAEEE7BEC /* Flashcard.swift in Sources */,
 				110CABE27C6BDC0A4D6C1B26 /* LibraryView.swift in Sources */,
 				73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */,
 				BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */,
 				17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */,
+				102F389ACAA00FE6131DB686 /* ReviewRepository.swift in Sources */,
+				B49AC57C88C0FECF2538A0A8 /* TextReviewView.swift in Sources */,
+				AD53C42386391B868463B5CE /* TextReviewViewModel.swift in Sources */,
 				499D916D1DFF294BE5E63683 /* TranscribeClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
