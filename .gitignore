@@ -32,5 +32,6 @@ ios/DerivedData/
 ios/.build-volume.sparseimage
 ios/build.log
 ios/destinations.log
+ios/console.log
 **/xcuserdata/
 *.xcuserstate
