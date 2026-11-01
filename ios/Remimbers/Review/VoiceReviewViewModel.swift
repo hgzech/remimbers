@@ -74,10 +74,14 @@ final class VoiceReviewViewModel: ObservableObject {
         }
 
         do {
-            let token = try await RealtimeTokenClient.mintToken()
-            let newSession = try await RealtimeSession.create(token: token) { [weak self] event in
-                Task { @MainActor in self?.handleEvent(event) }
-            }
+            let newSession = try await RealtimeSession.create(
+                tokenProvider: { forceFresh in
+                    try await RealtimeTokenCache.shared.take(forceFresh: forceFresh)
+                },
+                onEvent: { [weak self] event in
+                    Task { @MainActor in self?.handleEvent(event) }
+                }
+            )
             session = newSession
 
             var tools: [[String: Any]] = [VoiceReviewPrompt.recordGradeTool, VoiceReviewPrompt.restartTool, VoiceReviewPrompt.goBackTool]

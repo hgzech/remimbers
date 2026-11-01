@@ -31,6 +31,7 @@ struct VoiceReviewView: View {
         }
         .padding()
         .task { await model.loadQueue(uid: uid) }
+        .onAppear { RealtimeTokenCache.shared.warm() }
     }
 
     @ViewBuilder

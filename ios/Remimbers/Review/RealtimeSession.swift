@@ -40,7 +40,14 @@ final class RealtimeSession: NSObject {
         super.init()
     }
 
-    static func create(token: String, onEvent: @escaping ([String: Any]) -> Void) async throws -> RealtimeSession {
+    /// `tokenProvider(forceFresh)` supplies the ephemeral token. It starts
+    /// running immediately, in parallel with building the peer connection
+    /// and the offer, and is only awaited when the offer is ready to send.
+    static func create(
+        tokenProvider: @escaping (_ forceFresh: Bool) async throws -> String,
+        onEvent: @escaping ([String: Any]) -> Void
+    ) async throws -> RealtimeSession {
+        let firstToken = Task { try await tokenProvider(false) }
         configureAudioSession()
 
         let config = RTCConfiguration()
@@ -64,7 +71,7 @@ final class RealtimeSession: NSObject {
         dc.delegate = session
 
         do {
-            try await session.negotiate(token: token)
+            try await session.negotiate(firstToken: firstToken, tokenProvider: tokenProvider)
         } catch {
             session.close()
             throw error
@@ -73,7 +80,20 @@ final class RealtimeSession: NSObject {
         return session
     }
 
-    private func negotiate(token: String) async throws {
+    private func postOffer(_ sdp: String, token: String) async throws -> (Data, Int) {
+        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/realtime/calls")!)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/sdp", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(sdp.utf8)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+    }
+
+    private func negotiate(
+        firstToken: Task<String, Error>,
+        tokenProvider: @escaping (_ forceFresh: Bool) async throws -> String
+    ) async throws {
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
         let offer: RTCSessionDescription = try await withCheckedThrowingContinuation { continuation in
             peerConnection.offer(for: constraints) { sdp, error in
@@ -87,14 +107,11 @@ final class RealtimeSession: NSObject {
             }
         }
 
-        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/realtime/calls")!)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/sdp", forHTTPHeaderField: "Content-Type")
-        request.httpBody = Data(offer.sdp.utf8)
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        var (data, status) = try await postOffer(offer.sdp, token: try await firstToken.value)
+        if status == 401 {
+            // A pre-fetched token can be stale by the time it is used.
+            (data, status) = try await postOffer(offer.sdp, token: try await tokenProvider(true))
+        }
         guard (200...299).contains(status) else {
             let detail = String(data: data, encoding: .utf8) ?? ""
             throw NSError(domain: "RealtimeSession", code: status, userInfo: [NSLocalizedDescriptionKey: "realtime call failed \(status): \(detail.prefix(300))"])

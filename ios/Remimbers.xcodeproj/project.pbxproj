@@ -28,6 +28,7 @@
 		73E329A76C19DCC92CAD3A97 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139EA4FF35E89E44F8AA53F1 /* AuthGateView.swift */; };
 		7E3D38E215E314F1A6F0100D /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933C4E8550789FD62B661094 /* CaptureView.swift */; };
 		84EAA6EA46C34C399300D753 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */; };
+		862F738784CABA42A261B8E5 /* RealtimeTokenCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1367BC3543CDAE05F6C00FFB /* RealtimeTokenCache.swift */; };
 		8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE56B7F0B8A1D4816342184 /* ContentView.swift */; };
 		92F9DEA0AEAB395D084AF776 /* RealtimeTokenClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A225AA711C074BE0C8F828 /* RealtimeTokenClient.swift */; };
 		A53170C13212A8F3256FA1C0 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6B907E7F9218AE00BCDE5B0E /* GoogleSignInSwift */; };
@@ -48,6 +49,7 @@
 /* Begin PBXFileReference section */
 		0C7AE431E83D03B7CCEA8A6D /* RealtimeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeSession.swift; sourceTree = "<group>"; };
 		11809452F24FE069AFD38A4E /* FirebaseClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseClients.swift; sourceTree = "<group>"; };
+		1367BC3543CDAE05F6C00FFB /* RealtimeTokenCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeTokenCache.swift; sourceTree = "<group>"; };
 		139EA4FF35E89E44F8AA53F1 /* AuthGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthGateView.swift; sourceTree = "<group>"; };
 		161C62DE475106CA2AB03913 /* Remimbers.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Remimbers.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1D8FE9BF408046256770DEBD /* FeedbackRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackRepository.swift; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 				1D8FE9BF408046256770DEBD /* FeedbackRepository.swift */,
 				D91231F33C355DF2F1061002 /* FSRSBridge.swift */,
 				0C7AE431E83D03B7CCEA8A6D /* RealtimeSession.swift */,
+				1367BC3543CDAE05F6C00FFB /* RealtimeTokenCache.swift */,
 				70A225AA711C074BE0C8F828 /* RealtimeTokenClient.swift */,
 				B635B0058A866CF4627B2142 /* ReviewHostView.swift */,
 				6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */,
@@ -301,6 +304,7 @@
 				73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */,
 				BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */,
 				BC2209F67A878FE85BE0B88B /* RealtimeSession.swift in Sources */,
+				862F738784CABA42A261B8E5 /* RealtimeTokenCache.swift in Sources */,
 				92F9DEA0AEAB395D084AF776 /* RealtimeTokenClient.swift in Sources */,
 				17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */,
 				AC1EE194B2EDE4BD4D50AC1B /* ReviewHostView.swift in Sources */,
