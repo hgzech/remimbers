@@ -8,18 +8,14 @@ struct TextReviewView: View {
     private var uid: String { auth.user?.uid ?? "" }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if model.queue == nil {
-                    ProgressView()
-                } else if let card = model.card {
-                    cardView(card)
-                } else {
-                    doneView
-                }
+        Group {
+            if model.queue == nil {
+                ProgressView()
+            } else if let card = model.card {
+                cardView(card)
+            } else {
+                doneView
             }
-            .navigationTitle("Review")
-            .navigationBarTitleDisplayMode(.inline)
         }
         .task { await model.start(uid: uid) }
     }

@@ -7,7 +7,7 @@ struct ContentView: View {
                 CaptureView()
                     .tabItem { Label("Capture", systemImage: "waveform") }
 
-                TextReviewView()
+                ReviewHostView()
                     .tabItem { Label("Review", systemImage: "rectangle.on.rectangle") }
 
                 LibraryView()

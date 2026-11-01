@@ -11,6 +11,9 @@ packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
     from: 8.0.0
+  WebRTC:
+    url: https://github.com/stasel/WebRTC
+    from: 150.0.0
 
 schemes:
   Remimbers:
@@ -54,3 +57,5 @@ targets:
         product: GoogleSignIn
       - package: GoogleSignIn
         product: GoogleSignInSwift
+      - package: WebRTC
+        product: WebRTC

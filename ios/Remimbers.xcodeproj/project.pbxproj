@@ -15,44 +15,57 @@
 		17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE23BEC16BF39D4BB8D66D57 /* RemimbersApp.swift */; };
 		1B7824F34E71794837BB1EB1 /* AddCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BAD33FA830DB4167C3059A /* AddCardView.swift */; };
 		1E3276FE55C1C31A528D3CE4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */; };
+		3069F8654B6D13D9E27050DD /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 9AFF701B65537B2B1B59345E /* WebRTC */; };
 		4456157AD341627C7213F899 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */; };
 		499D916D1DFF294BE5E63683 /* TranscribeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D500D5F4A206EE2CBDC1939E /* TranscribeClient.swift */; };
 		4E505A0AB40B42AE4B5D73CF /* RemimbersFSRSBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 8737A3B6B64B67550F3D66FF /* RemimbersFSRSBridge.js */; };
+		5C0EB59747AD14E01C30298B /* VoiceReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924CD099157F095CB1D728BC /* VoiceReviewViewModel.swift */; };
 		5FF140CA7BB4B6E25B7CD419 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8401446360FB889FE7CCEC40 /* FirebaseAuth */; };
 		5FF33420A3383668D8AA0056 /* FSRSBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91231F33C355DF2F1061002 /* FSRSBridge.swift */; };
+		6563FD7A0B09D3FCF8A1CB83 /* VoiceReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A29D8ACF71C3DC32E8B3489 /* VoiceReviewView.swift */; };
 		670BD11D1D694599DB1CD698 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1AE3BE46EA54C947C10A4CE7 /* FirebaseFirestore */; };
 		73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582A168D9C99068C46CFCE5D /* Notes.swift */; };
 		73E329A76C19DCC92CAD3A97 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139EA4FF35E89E44F8AA53F1 /* AuthGateView.swift */; };
 		7E3D38E215E314F1A6F0100D /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933C4E8550789FD62B661094 /* CaptureView.swift */; };
 		84EAA6EA46C34C399300D753 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */; };
 		8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE56B7F0B8A1D4816342184 /* ContentView.swift */; };
+		92F9DEA0AEAB395D084AF776 /* RealtimeTokenClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A225AA711C074BE0C8F828 /* RealtimeTokenClient.swift */; };
 		A53170C13212A8F3256FA1C0 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6B907E7F9218AE00BCDE5B0E /* GoogleSignInSwift */; };
 		AAD5C18E04950EA971BCE029 /* CardStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65CD5F13A214B89646ECFE8 /* CardStats.swift */; };
+		AC1EE194B2EDE4BD4D50AC1B /* ReviewHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B635B0058A866CF4627B2142 /* ReviewHostView.swift */; };
 		AD53C42386391B868463B5CE /* TextReviewViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */; };
 		B49AC57C88C0FECF2538A0A8 /* TextReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664704070877C14A61D85885 /* TextReviewView.swift */; };
 		B6D1106550E8357D64EA3CCB /* ts-fsrs.umd.js in Resources */ = {isa = PBXBuildFile; fileRef = C969B6EE0E7B892286D8E516 /* ts-fsrs.umd.js */; };
 		BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */; };
+		BC2209F67A878FE85BE0B88B /* RealtimeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7AE431E83D03B7CCEA8A6D /* RealtimeSession.swift */; };
 		CFD1869BEC2C963CAEEE7BEC /* Flashcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */; };
+		E2EB55000D50AC55C8FDC9C8 /* VoiceReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BB3FCDF8E150D41706AF2F1 /* VoiceReviewPrompt.swift */; };
 		EFC73CF4F729A391D603BC69 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = CEB041D7DBFC53B8F28AB37C /* GoogleSignIn */; };
 		FB2A86B203C03F2D8E17DD23 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = 4C0F929F6DA065DCE376FB45 /* FirebaseFunctions */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0C7AE431E83D03B7CCEA8A6D /* RealtimeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeSession.swift; sourceTree = "<group>"; };
 		11809452F24FE069AFD38A4E /* FirebaseClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseClients.swift; sourceTree = "<group>"; };
 		139EA4FF35E89E44F8AA53F1 /* AuthGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthGateView.swift; sourceTree = "<group>"; };
 		161C62DE475106CA2AB03913 /* Remimbers.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Remimbers.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A29D8ACF71C3DC32E8B3489 /* VoiceReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceReviewView.swift; sourceTree = "<group>"; };
 		2EE4A59985DA49EF5A502D5F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3BB3FCDF8E150D41706AF2F1 /* VoiceReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceReviewPrompt.swift; sourceTree = "<group>"; };
 		3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStore.swift; sourceTree = "<group>"; };
 		4FC88C947FFA087149663A2D /* CardsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsStore.swift; sourceTree = "<group>"; };
 		582A168D9C99068C46CFCE5D /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
 		63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingCaptureStore.swift; sourceTree = "<group>"; };
 		664704070877C14A61D85885 /* TextReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReviewView.swift; sourceTree = "<group>"; };
 		6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRepository.swift; sourceTree = "<group>"; };
+		70A225AA711C074BE0C8F828 /* RealtimeTokenClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeTokenClient.swift; sourceTree = "<group>"; };
 		80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextReviewViewModel.swift; sourceTree = "<group>"; };
 		8737A3B6B64B67550F3D66FF /* RemimbersFSRSBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = RemimbersFSRSBridge.js; sourceTree = "<group>"; };
+		924CD099157F095CB1D728BC /* VoiceReviewViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceReviewViewModel.swift; sourceTree = "<group>"; };
 		933C4E8550789FD62B661094 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
 		9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		A2DB812B2A6132756ADF5F10 /* CaptureViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureViewModel.swift; sourceTree = "<group>"; };
+		B635B0058A866CF4627B2142 /* ReviewHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewHostView.swift; sourceTree = "<group>"; };
 		BBE56B7F0B8A1D4816342184 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		BFE7288C74AF2D30BC087C4B /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		C969B6EE0E7B892286D8E516 /* ts-fsrs.umd.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "ts-fsrs.umd.js"; sourceTree = "<group>"; };
@@ -75,6 +88,7 @@
 				FB2A86B203C03F2D8E17DD23 /* FirebaseFunctions in Frameworks */,
 				EFC73CF4F729A391D603BC69 /* GoogleSignIn in Frameworks */,
 				A53170C13212A8F3256FA1C0 /* GoogleSignInSwift in Frameworks */,
+				3069F8654B6D13D9E27050DD /* WebRTC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -93,9 +107,15 @@
 			isa = PBXGroup;
 			children = (
 				D91231F33C355DF2F1061002 /* FSRSBridge.swift */,
+				0C7AE431E83D03B7CCEA8A6D /* RealtimeSession.swift */,
+				70A225AA711C074BE0C8F828 /* RealtimeTokenClient.swift */,
+				B635B0058A866CF4627B2142 /* ReviewHostView.swift */,
 				6BD2B4313B55012469BCDF6F /* ReviewRepository.swift */,
 				664704070877C14A61D85885 /* TextReviewView.swift */,
 				80B7B8228C1CF219E3FC0F51 /* TextReviewViewModel.swift */,
+				3BB3FCDF8E150D41706AF2F1 /* VoiceReviewPrompt.swift */,
+				2A29D8ACF71C3DC32E8B3489 /* VoiceReviewView.swift */,
+				924CD099157F095CB1D728BC /* VoiceReviewViewModel.swift */,
 				46B908398CA6A1473A321364 /* Resources */,
 			);
 			path = Review;
@@ -198,6 +218,7 @@
 				4C0F929F6DA065DCE376FB45 /* FirebaseFunctions */,
 				CEB041D7DBFC53B8F28AB37C /* GoogleSignIn */,
 				6B907E7F9218AE00BCDE5B0E /* GoogleSignInSwift */,
+				9AFF701B65537B2B1B59345E /* WebRTC */,
 			);
 			productName = Remimbers;
 			productReference = 161C62DE475106CA2AB03913 /* Remimbers.app */;
@@ -226,6 +247,7 @@
 			packageReferences = (
 				DFF952B5B6FD878783D3E374 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				3EEF352927A88A618305B9B1 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				805F0C2156AE4C4F8F92B6D7 /* XCRemoteSwiftPackageReference "WebRTC" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5EAD64919DF9E696E9A4DDD2 /* Products */;
@@ -270,11 +292,17 @@
 				110CABE27C6BDC0A4D6C1B26 /* LibraryView.swift in Sources */,
 				73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */,
 				BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */,
+				BC2209F67A878FE85BE0B88B /* RealtimeSession.swift in Sources */,
+				92F9DEA0AEAB395D084AF776 /* RealtimeTokenClient.swift in Sources */,
 				17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */,
+				AC1EE194B2EDE4BD4D50AC1B /* ReviewHostView.swift in Sources */,
 				102F389ACAA00FE6131DB686 /* ReviewRepository.swift in Sources */,
 				B49AC57C88C0FECF2538A0A8 /* TextReviewView.swift in Sources */,
 				AD53C42386391B868463B5CE /* TextReviewViewModel.swift in Sources */,
 				499D916D1DFF294BE5E63683 /* TranscribeClient.swift in Sources */,
+				E2EB55000D50AC55C8FDC9C8 /* VoiceReviewPrompt.swift in Sources */,
+				6563FD7A0B09D3FCF8A1CB83 /* VoiceReviewView.swift in Sources */,
+				5C0EB59747AD14E01C30298B /* VoiceReviewViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -476,6 +504,14 @@
 				minimumVersion = 8.0.0;
 			};
 		};
+		805F0C2156AE4C4F8F92B6D7 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stasel/WebRTC";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 150.0.0;
+			};
+		};
 		DFF952B5B6FD878783D3E374 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -506,6 +542,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DFF952B5B6FD878783D3E374 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
+		};
+		9AFF701B65537B2B1B59345E /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 805F0C2156AE4C4F8F92B6D7 /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
 		};
 		CEB041D7DBFC53B8F28AB37C /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
