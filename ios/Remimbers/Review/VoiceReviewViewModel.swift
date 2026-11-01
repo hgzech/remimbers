@@ -5,10 +5,6 @@ enum VoicePhase: Equatable {
     case idle, connecting, active, done
 }
 
-enum VoiceState: Equatable {
-    case idle, listening, thinking, speaking
-}
-
 /// A snapshot of what `lastGrade` needs to put the session back exactly as
 /// it stood before a grade, for go_back_to_previous_card.
 private struct LastGrade {
@@ -26,8 +22,6 @@ private struct LastGrade {
 @MainActor
 final class VoiceReviewViewModel: ObservableObject {
     @Published var phase: VoicePhase = .idle
-    @Published var voiceState: VoiceState = .idle
-    @Published var muted = false
     @Published var errorMessage: String?
     @Published var reviewed = 0
     @Published var remaining = 0
@@ -105,7 +99,6 @@ final class VoiceReviewViewModel: ObservableObject {
             ])
 
             phase = .active
-            voiceState = .thinking
             injectCard(card)
         } catch {
             errorMessage = error.localizedDescription
@@ -206,18 +199,13 @@ final class VoiceReviewViewModel: ObservableObject {
             if let transcript = event["transcript"] as? String, !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
                 turnUser.append(transcript.trimmingCharacters(in: .whitespaces))
             }
-        case "input_audio_buffer.speech_started":
-            voiceState = .listening
-        case "input_audio_buffer.speech_stopped", "response.created":
-            voiceState = .thinking
         case "response.done":
-            voiceState = .listening
             handleResponseDone(event)
         case "error":
             let message = (event["error"] as? [String: Any])?["message"] as? String ?? "Realtime error"
             errorMessage = message
         default:
-            if type.contains("audio"), type.contains("delta") { voiceState = .speaking }
+            break
         }
     }
 
@@ -408,11 +396,6 @@ final class VoiceReviewViewModel: ObservableObject {
             "Logged. Carry on with the card you are on - do not re-read the question unless the user asks you to, and do not start a new card."
         )
         session?.send(["type": "response.create"])
-    }
-
-    func toggleMuted() {
-        muted.toggle()
-        session?.setMuted(muted)
     }
 
     func endSession() {

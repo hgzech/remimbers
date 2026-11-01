@@ -54,12 +54,9 @@ struct VoiceReviewView: View {
     @ViewBuilder
     private var activeView: some View {
         VStack(spacing: 24) {
-            Image(systemName: voiceIcon)
+            Image(systemName: "waveform")
                 .font(.system(size: 48))
-                .foregroundStyle(voiceColor)
-                .symbolEffect(.pulse, isActive: model.voiceState == .listening || model.voiceState == .speaking)
-
-            Text(voiceLabel).foregroundStyle(.secondary)
+                .foregroundStyle(Color.accentColor)
 
             HStack {
                 Text("\(model.remaining) left").font(.footnote).foregroundStyle(.secondary)
@@ -68,17 +65,8 @@ struct VoiceReviewView: View {
                 }
             }
 
-            HStack(spacing: 24) {
-                Button {
-                    model.toggleMuted()
-                } label: {
-                    Image(systemName: model.muted ? "mic.slash.fill" : "mic.fill")
-                        .frame(width: 56, height: 56)
-                        .background(.quaternary, in: Circle())
-                }
-                Button("End") { model.endSession() }
-                    .buttonStyle(.bordered)
-            }
+            Button("End") { model.endSession() }
+                .buttonStyle(.bordered)
         }
     }
 
@@ -92,30 +80,6 @@ struct VoiceReviewView: View {
                 Text("Next card in \(ReviewRepository.formatInterval(from: Date(), to: next.due.dateValue())).")
                     .font(.footnote).foregroundStyle(.secondary)
             }
-        }
-    }
-
-    private var voiceIcon: String {
-        switch model.voiceState {
-        case .idle: return "waveform"
-        case .listening: return "waveform.circle.fill"
-        case .thinking: return "ellipsis.circle"
-        case .speaking: return "speaker.wave.2.fill"
-        }
-    }
-    private var voiceLabel: String {
-        switch model.voiceState {
-        case .idle: return ""
-        case .listening: return "Listening…"
-        case .thinking: return "Thinking…"
-        case .speaking: return "Speaking…"
-        }
-    }
-    private var voiceColor: Color {
-        switch model.voiceState {
-        case .listening: return .blue
-        case .speaking: return .accentColor
-        default: return .secondary
         }
     }
 }
