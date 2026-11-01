@@ -46,6 +46,8 @@ targets:
         # each SPM checkout. Disabling it avoids the collision.
         SWIFT_ENABLE_EXPLICIT_MODULES: NO
         CLANG_ENABLE_EXPLICIT_MODULES: NO
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: M9RSM9J574
     dependencies:
       - package: FirebaseiOS
         product: FirebaseAuth
