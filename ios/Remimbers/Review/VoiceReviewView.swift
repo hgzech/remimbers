@@ -58,6 +58,7 @@ struct VoiceReviewView: View {
             Image(systemName: "waveform")
                 .font(.system(size: 48))
                 .foregroundStyle(Color.accentColor)
+                .symbolEffect(.variableColor.iterative.reversing, options: .repeating)
 
             HStack {
                 Text("\(model.remaining) left").font(.footnote).foregroundStyle(.secondary)
