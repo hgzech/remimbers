@@ -8,9 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		0CC9EEAC9294865F50752D7E /* CaptureViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DB812B2A6132756ADF5F10 /* CaptureViewModel.swift */; };
+		0F18C78FCF5A733EA38979A8 /* CardsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC88C947FFA087149663A2D /* CardsStore.swift */; };
 		10C5AB482FF047C13D503BD9 /* FirebaseClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11809452F24FE069AFD38A4E /* FirebaseClients.swift */; };
+		110CABE27C6BDC0A4D6C1B26 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE7288C74AF2D30BC087C4B /* LibraryView.swift */; };
 		17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE23BEC16BF39D4BB8D66D57 /* RemimbersApp.swift */; };
+		1B7824F34E71794837BB1EB1 /* AddCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BAD33FA830DB4167C3059A /* AddCardView.swift */; };
 		1E3276FE55C1C31A528D3CE4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */; };
+		4456157AD341627C7213F899 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */; };
 		499D916D1DFF294BE5E63683 /* TranscribeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D500D5F4A206EE2CBDC1939E /* TranscribeClient.swift */; };
 		5FF140CA7BB4B6E25B7CD419 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8401446360FB889FE7CCEC40 /* FirebaseAuth */; };
 		670BD11D1D694599DB1CD698 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1AE3BE46EA54C947C10A4CE7 /* FirebaseFirestore */; };
@@ -20,7 +24,9 @@
 		84EAA6EA46C34C399300D753 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */; };
 		8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE56B7F0B8A1D4816342184 /* ContentView.swift */; };
 		A53170C13212A8F3256FA1C0 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6B907E7F9218AE00BCDE5B0E /* GoogleSignInSwift */; };
+		AAD5C18E04950EA971BCE029 /* CardStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65CD5F13A214B89646ECFE8 /* CardStats.swift */; };
 		BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */; };
+		CFD1869BEC2C963CAEEE7BEC /* Flashcard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */; };
 		EFC73CF4F729A391D603BC69 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = CEB041D7DBFC53B8F28AB37C /* GoogleSignIn */; };
 		FB2A86B203C03F2D8E17DD23 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = 4C0F929F6DA065DCE376FB45 /* FirebaseFunctions */; };
 /* End PBXBuildFile section */
@@ -31,14 +37,20 @@
 		161C62DE475106CA2AB03913 /* Remimbers.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Remimbers.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2EE4A59985DA49EF5A502D5F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStore.swift; sourceTree = "<group>"; };
+		4FC88C947FFA087149663A2D /* CardsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsStore.swift; sourceTree = "<group>"; };
 		582A168D9C99068C46CFCE5D /* Notes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notes.swift; sourceTree = "<group>"; };
 		63187E519DF8E3A2E9313315 /* PendingCaptureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingCaptureStore.swift; sourceTree = "<group>"; };
 		933C4E8550789FD62B661094 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
 		9C1C5991F8B19639F8584E5B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		A2DB812B2A6132756ADF5F10 /* CaptureViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureViewModel.swift; sourceTree = "<group>"; };
 		BBE56B7F0B8A1D4816342184 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		BFE7288C74AF2D30BC087C4B /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flashcard.swift; sourceTree = "<group>"; };
 		D500D5F4A206EE2CBDC1939E /* TranscribeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscribeClient.swift; sourceTree = "<group>"; };
+		D65CD5F13A214B89646ECFE8 /* CardStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStats.swift; sourceTree = "<group>"; };
+		D6BAD33FA830DB4167C3059A /* AddCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCardView.swift; sourceTree = "<group>"; };
 		DE23BEC16BF39D4BB8D66D57 /* RemimbersApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemimbersApp.swift; sourceTree = "<group>"; };
+		EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +87,7 @@
 				6981C30F659155D6180C38E5 /* Auth */,
 				9F41AFC8A18A05324FFADAE9 /* Capture */,
 				A26F5381A257ED8984F4CBFE /* Firebase */,
+				97B8F84404E2498A449CF481 /* Library */,
 			);
 			path = Remimbers;
 			sourceTree = "<group>";
@@ -94,6 +107,19 @@
 				3F7A14865E73BD94D6B7D5DD /* AuthStore.swift */,
 			);
 			path = Auth;
+			sourceTree = "<group>";
+		};
+		97B8F84404E2498A449CF481 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				D6BAD33FA830DB4167C3059A /* AddCardView.swift */,
+				EF4B93F4A1A74B3D1803424A /* CardDetailView.swift */,
+				4FC88C947FFA087149663A2D /* CardsStore.swift */,
+				D65CD5F13A214B89646ECFE8 /* CardStats.swift */,
+				D3F8F8799CAFA94DF28531E2 /* Flashcard.swift */,
+				BFE7288C74AF2D30BC087C4B /* LibraryView.swift */,
+			);
+			path = Library;
 			sourceTree = "<group>";
 		};
 		9F41AFC8A18A05324FFADAE9 /* Capture */ = {
@@ -193,12 +219,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1B7824F34E71794837BB1EB1 /* AddCardView.swift in Sources */,
 				73E329A76C19DCC92CAD3A97 /* AuthGateView.swift in Sources */,
 				84EAA6EA46C34C399300D753 /* AuthStore.swift in Sources */,
 				7E3D38E215E314F1A6F0100D /* CaptureView.swift in Sources */,
 				0CC9EEAC9294865F50752D7E /* CaptureViewModel.swift in Sources */,
+				4456157AD341627C7213F899 /* CardDetailView.swift in Sources */,
+				AAD5C18E04950EA971BCE029 /* CardStats.swift in Sources */,
+				0F18C78FCF5A733EA38979A8 /* CardsStore.swift in Sources */,
 				8F1DE564CE819F528B3EB651 /* ContentView.swift in Sources */,
 				10C5AB482FF047C13D503BD9 /* FirebaseClients.swift in Sources */,
+				CFD1869BEC2C963CAEEE7BEC /* Flashcard.swift in Sources */,
+				110CABE27C6BDC0A4D6C1B26 /* LibraryView.swift in Sources */,
 				73E2E54A14A76BBA0141F28F /* Notes.swift in Sources */,
 				BB320109DC3965191FA5819B /* PendingCaptureStore.swift in Sources */,
 				17F1888A986DB35216A3062D /* RemimbersApp.swift in Sources */,
