@@ -1,11 +1,12 @@
 import Foundation
 
-/// Mirrors SYSTEM_PROMPT and RECORD_GRADE_TOOL in `src/routes/VoiceReview.tsx`,
-/// copied verbatim - this is the one part of the app most worth not
-/// paraphrasing. The recovery tools (restart_card, go_back_to_previous_card)
-/// and record_feedback are deliberately left out of this core-loop pass; see
-/// DESIGN.md section 3.2 for why they exist and what they're for.
+/// Mirrors SYSTEM_PROMPT, recoveryPrompt, FEEDBACK_PROMPT and the four tool
+/// schemas in `src/routes/VoiceReview.tsx`, copied verbatim - this is the one
+/// part of the app most worth not paraphrasing.
 enum VoiceReviewPrompt {
+    static func buildSystemPrompt(feedbackOptIn: Bool) -> String {
+        systemPrompt + recoveryPrompt(feedbackOptIn: feedbackOptIn) + (feedbackOptIn ? feedbackPrompt : "")
+    }
     static let systemPrompt = #"""
 You are a spaced-repetition tutor helping the user review flashcards.
 Cards are fed to you one at a time, in two halves - never both at once.
@@ -102,4 +103,119 @@ Keep it tight. This is the difference between a drill and a slog:
             "additionalProperties": false,
         ],
     ]
+
+    private static let recoveryFeedbackParam: [String: Any] = [
+        "type": "string",
+        "description":
+            "What the user said went wrong, in their own words, as close to " +
+            "verbatim as you can manage. Empty string if they did not say - never a " +
+            "reason you inferred for them.",
+    ]
+
+    static let restartTool: [String: Any] = [
+        "type": "function",
+        "name": "restart_card",
+        "description":
+            "Start the CURRENT card again from its question. Nothing has been logged for " +
+            "it yet, so nothing is undone. Use this whenever the user says something went " +
+            "wrong without explicitly naming the previous card - including while the " +
+            "rating is being asked for or confirmed. Never for a card they merely found " +
+            "difficult.",
+        "parameters": [
+            "type": "object",
+            "properties": ["feedback": recoveryFeedbackParam],
+            "required": ["feedback"],
+            "additionalProperties": false,
+        ],
+    ]
+
+    static let goBackTool: [String: Any] = [
+        "type": "function",
+        "name": "go_back_to_previous_card",
+        "description":
+            "Undo the PREVIOUS card - the one before the card you are on: reverse its " +
+            "grade, discard its log row, and ask it again. Only when the user has " +
+            "explicitly referred to the previous card (\"the last one\", \"go back\") and " +
+            "confirmed. Never for the current card - that is restart_card.",
+        "parameters": [
+            "type": "object",
+            "properties": ["feedback": recoveryFeedbackParam],
+            "required": ["feedback"],
+            "additionalProperties": false,
+        ],
+    ]
+
+    static let recordFeedbackTool: [String: Any] = [
+        "type": "function",
+        "name": "record_feedback",
+        "description":
+            "Log a complaint about how the session is going, so it can be fixed, and " +
+            "carry on with the card as it is. Not for a card that needs redoing - the " +
+            "recovery tools carry their own feedback.",
+        "parameters": [
+            "type": "object",
+            "properties": [
+                "transcript": [
+                    "type": "string",
+                    "description":
+                        "The user's own words about what went wrong, as close to verbatim as " +
+                        "you can manage. Not your diagnosis, not a summary. Exactly \"declined\" " +
+                        "if they chose not to say.",
+                ],
+            ],
+            "required": ["transcript"],
+            "additionalProperties": false,
+        ],
+    ]
+
+    private static func recoveryPrompt(feedbackOptIn: Bool) -> String {
+        let restartHow = feedbackOptIn
+            ? #"""
+- Ask ONE short question: what went wrong. "Sorry - what went wrong?" Then stop and wait. Whatever they answer, call restart_card and pass their words as `feedback` - their words, not your diagnosis of them. If they did not explain, pass an empty string rather than inventing a reason. Do not ask a second time.
+- The one exception: if their answer waves it away - "never mind", "it's fine, carry on" - do not restart. Carry on with the card where you were.
+- If they ask for it outright - "start that one again", "ask me that again" - skip the question and call restart_card straight away, with whatever they said about what went wrong as `feedback`.
+"""#
+            : "- Call restart_card straight away. Do not ask whether they want it - it deletes nothing, and asking costs more than a needless restart does."
+
+        let backAsk = feedbackOptIn
+            ? "\"Go back to the previous card - what went wrong?\""
+            : "\"Go back to the previous card?\""
+        let backCall = feedbackOptIn
+            ? "call go_back_to_previous_card, passing whatever they said went wrong as `feedback` (empty if they did not say)"
+            : "call go_back_to_previous_card"
+
+        return #"""
+
+
+When something goes wrong - there are two recovery tools, and picking the right one matters:
+
+restart_card - the DEFAULT. It starts the card you are on again, from the question. Nothing has been logged for this card yet, so nothing is undone or lost.
+- Use it whenever the user says something went wrong without saying it was the previous card: "something went wrong", "that was broken", "you cut me off", "I never said that", "that's not what I said", "start again".
+- That includes the moment you are asking for or confirming the rating. Until record_grade has been called, this card is still the current one - even if they already said a rating.
+\#(restartHow)
+
+go_back_to_previous_card - ONLY when the user explicitly means the card BEFORE this one: "the last one", "the previous card", "go back", "the one before", "not this one, the one before", "you moved on before I answered". It reverses that card's grade, discards its log row, and asks it again from the top.
+- Earlier cards are cleared from your memory, so you cannot tell on your own that a complaint is about the previous card. Never choose this tool because you suspect that is what they mean. They have to say so.
+- It deletes a log row, so confirm it once: ask \#(backAsk) Then stop and wait. If they confirm, \#(backCall).
+- If they asked for it outright and unmistakably - "go back to the last card", "redo the previous one" - that IS the confirmation. Call it straight away.
+- One card back is the limit. If they want something older, say plainly that you can only go back one card.
+
+For both:
+- The one time you cannot know which card they mean is right after a card was graded, before they have answered the new one. When that is the case the new card comes with a note saying so - follow it.
+- Ask at most once. Do not argue, do not defend what you did, do not explain what you think happened. They heard what came out of the speaker; you did not.
+- The recovery turn is SILENT, exactly like record_grade. Call the tool and stop. Say nothing about restarting or going back - the question arriving again is the proof it worked.
+- Never call record_grade in the same turn as either recovery tool.
+- Not a recovery: a card they simply found hard, an answer they want to discuss, or a question about something you said. Those you just talk about.
+"""#
+    }
+
+    private static let feedbackPrompt = #"""
+
+
+Reporting something that does not need the card redone - record_feedback:
+- Sometimes the card is going fine, but something else was off: "that was rude", "you sounded impatient", "you read that far too fast". Call record_feedback with what they said and carry on with the card you are on. Do not re-read the question, do not restart, and do not go back.
+- Keep their words. Do not tidy them, do not summarise them into a diagnosis, and do not add your own account of what you think happened. The point of the row is what THEY thought was wrong.
+- Acknowledge in one word at most - "Noted." Do not apologise at length, do not promise it will not happen again, and do not explain yourself. A long apology costs more of the user's session than the original mistake did.
+- The record_feedback turn is otherwise SILENT, like the other tools.
+"""#
 }

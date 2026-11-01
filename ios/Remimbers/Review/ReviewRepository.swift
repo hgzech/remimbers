@@ -40,6 +40,14 @@ enum ReviewRepository {
         return n
     }
 
+    static func feedbackOptIn(uid: String) async -> Bool {
+        guard let snap = try? await firestore()
+            .collection("users").document(uid).collection("settings").document("prefs")
+            .getDocument()
+        else { return false }
+        return snap.data()?["feedbackOptIn"] as? Bool ?? false
+    }
+
     private static func newCardsLeftToday(uid: String, now: Date, perDay: Int) async -> Int {
         guard perDay > 0 else { return 0 }
         let snap = try? await cardsCollection(uid: uid)
@@ -99,12 +107,25 @@ enum ReviewRepository {
         var reviewId: String
     }
 
-    /// Mirrors `gradeCard`: advance the card and append the review,
-    /// atomically. Text mode only - `llmJudgedCorrect` stays null, never
+    /// Mirrors `ReviewTelemetry` in src/lib/review.ts. Defaults match text
+    /// mode exactly: no grader ran, so `llmJudgedCorrect` stays null, never
     /// false, which would read as "the grader said you were wrong" (see
     /// src/lib/types.ts on REVIEW_SCHEMA_VERSION).
+    struct Telemetry {
+        var mode = "text"
+        var revealMs: Int?
+        var llmJudgedCorrect: Bool?
+        var userAnswerTranscript: String?
+        var llmRationale: String?
+        var afterRollback = false
+        var replacesReviewId: String?
+        var restartCount = 0
+    }
+
+    /// Mirrors `gradeCard`: advance the card and append the review,
+    /// atomically.
     @discardableResult
-    static func gradeCard(uid: String, card: Flashcard, rating: Rating, durationMs: Int, now: Date = Date()) -> GradeResult? {
+    static func gradeCard(uid: String, card: Flashcard, rating: Rating, durationMs: Int, telemetry: Telemetry = Telemetry(), now: Date = Date()) -> GradeResult? {
         guard let cardId = card.id, let result = FSRSBridge.shared.next(card: card, now: now, rating: rating.rawValue) else {
             return nil
         }
@@ -118,18 +139,18 @@ enum ReviewRepository {
             "cardId": cardId,
             "noteId": card.noteId,
             "rating": rating.rawValue,
-            "mode": "text",
-            "llmJudgedCorrect": NSNull(),
-            "userAnswerTranscript": NSNull(),
-            "llmRationale": NSNull(),
+            "mode": telemetry.mode,
+            "llmJudgedCorrect": telemetry.llmJudgedCorrect ?? NSNull(),
+            "userAnswerTranscript": telemetry.userAnswerTranscript ?? NSNull(),
+            "llmRationale": telemetry.llmRationale ?? NSNull(),
             "reviewedAt": Timestamp(date: now),
             "syncedAt": FieldValue.serverTimestamp(),
             "durationMs": durationMs,
-            "revealMs": NSNull(),
+            "revealMs": telemetry.revealMs ?? NSNull(),
             "cardEditedAt": card.updatedAt ?? NSNull(),
-            "afterRollback": false,
-            "replacesReviewId": NSNull(),
-            "restartCount": 0,
+            "afterRollback": telemetry.afterRollback,
+            "replacesReviewId": telemetry.replacesReviewId ?? NSNull(),
+            "restartCount": telemetry.restartCount,
             "before": [
                 "state": log.state,
                 "due": Timestamp(date: log.due),
