@@ -1,0 +1,56 @@
+name: Remimbers
+options:
+  bundleIdPrefix: com.hgzech
+  deploymentTarget:
+    iOS: "17.0"
+
+packages:
+  FirebaseiOS:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.0.0
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 8.0.0
+
+schemes:
+  Remimbers:
+    build:
+      targets:
+        Remimbers: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  Remimbers:
+    type: application
+    platform: iOS
+    sources:
+      - path: Remimbers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hgzech.remimbers
+        INFOPLIST_FILE: Remimbers/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        # nanopb (a Firebase transitive dep) ships a top-level `BUILD` file;
+        # on case-insensitive APFS that collides with the scratch `build/`
+        # directory Xcode's explicit-module-build feature creates inside
+        # each SPM checkout. Disabling it avoids the collision.
+        SWIFT_ENABLE_EXPLICIT_MODULES: NO
+        CLANG_ENABLE_EXPLICIT_MODULES: NO
+    dependencies:
+      - package: FirebaseiOS
+        product: FirebaseAuth
+      - package: FirebaseiOS
+        product: FirebaseFirestore
+      - package: FirebaseiOS
+        product: FirebaseFunctions
+      - package: GoogleSignIn
+        product: GoogleSignIn
+      - package: GoogleSignIn
+        product: GoogleSignInSwift
