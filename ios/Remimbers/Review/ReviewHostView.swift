@@ -3,6 +3,7 @@ import SwiftUI
 /// Mirrors the top-level `Review` component in `src/routes/Review.tsx`:
 /// a Voice/Text toggle, voice the default.
 struct ReviewHostView: View {
+    let refreshSignal: Int
     @State private var voice = true
 
     var body: some View {
@@ -16,9 +17,9 @@ struct ReviewHostView: View {
                 .padding()
 
                 if voice {
-                    VoiceReviewView()
+                    VoiceReviewView(refreshSignal: refreshSignal)
                 } else {
-                    TextReviewView()
+                    TextReviewView(refreshSignal: refreshSignal)
                 }
             }
             .navigationTitle("Review")

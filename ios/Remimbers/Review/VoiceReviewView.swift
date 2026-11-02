@@ -3,6 +3,7 @@ import SwiftUI
 /// Mirrors the core loop of the `VoiceReview` component in
 /// `src/routes/VoiceReview.tsx`.
 struct VoiceReviewView: View {
+    let refreshSignal: Int
     @EnvironmentObject private var auth: AuthStore
     @StateObject private var model = VoiceReviewViewModel()
 
@@ -32,6 +33,7 @@ struct VoiceReviewView: View {
         .padding()
         .task { await model.loadQueue(uid: uid) }
         .onAppear { RealtimeTokenCache.shared.warm() }
+        .onChange(of: refreshSignal) { _, _ in Task { await model.refresh(uid: uid) } }
     }
 
     @ViewBuilder

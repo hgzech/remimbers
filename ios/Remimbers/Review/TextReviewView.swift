@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Mirrors the `TextReview` component in `src/routes/Review.tsx`.
 struct TextReviewView: View {
+    let refreshSignal: Int
     @EnvironmentObject private var auth: AuthStore
     @StateObject private var model = TextReviewViewModel()
 
@@ -18,6 +19,7 @@ struct TextReviewView: View {
             }
         }
         .task { await model.start(uid: uid) }
+        .onChange(of: refreshSignal) { _, _ in Task { await model.refresh(uid: uid) } }
     }
 
     @ViewBuilder

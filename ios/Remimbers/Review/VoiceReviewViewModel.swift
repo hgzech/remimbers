@@ -56,6 +56,23 @@ final class VoiceReviewViewModel: ObservableObject {
         remaining = queue.count
     }
 
+    /// Reload what is due, e.g. after capturing or adding cards elsewhere.
+    /// Never touches a session in progress; a finished one goes back to the
+    /// start screen so another can be run.
+    func refresh(uid: String) async {
+        switch phase {
+        case .connecting, .active:
+            return
+        case .done:
+            phase = .idle
+            reviewed = 0
+            nextDue = nil
+        case .idle:
+            break
+        }
+        await loadQueue(uid: uid)
+    }
+
     /// Starting requires a direct tap: iOS only grants microphone access
     /// inside a user-gesture call chain, same constraint Capture works
     /// around.

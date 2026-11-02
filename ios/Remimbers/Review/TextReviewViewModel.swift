@@ -26,6 +26,16 @@ final class TextReviewViewModel: ObservableObject {
         await checkExhausted(uid: uid)
     }
 
+    /// Reload what is due, e.g. after capturing or adding cards elsewhere.
+    func refresh(uid: String) async {
+        let cards = await ReviewRepository.fetchDueCards(uid: uid, now: Date(), newPerDay: newCardsPerDay)
+        exhausted = false
+        nextDue = nil
+        lastGrade = nil
+        showFrom(cards)
+        await checkExhausted(uid: uid)
+    }
+
     private func showFrom(_ cards: [Flashcard]) {
         shownAt = Date()
         revealedAt = nil
