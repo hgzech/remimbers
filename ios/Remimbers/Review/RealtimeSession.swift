@@ -77,6 +77,7 @@ final class RealtimeSession: NSObject {
             throw error
         }
         try await session.waitForDataChannelOpen()
+        session.startPreferringSpeaker()
         return session
     }
 
@@ -132,6 +133,29 @@ final class RealtimeSession: NSObject {
         }
     }
 
+    private var routeObserver: NSObjectProtocol?
+
+    /// A voice-chat session defaults to the earpiece, and WebRTC re-applies
+    /// that when audio starts, so `.defaultToSpeaker` alone doesn't hold.
+    /// Move to the loudspeaker whenever the output is the earpiece; leave
+    /// AirPods and wired headphones alone.
+    private func startPreferringSpeaker() {
+        useSpeakerIfOnEarpiece()
+        routeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.useSpeakerIfOnEarpiece()
+        }
+    }
+
+    private func useSpeakerIfOnEarpiece() {
+        let rtcSession = RTCAudioSession.sharedInstance()
+        guard rtcSession.currentRoute.outputs.contains(where: { $0.portType == .builtInReceiver }) else { return }
+        rtcSession.lockForConfiguration()
+        defer { rtcSession.unlockForConfiguration() }
+        try? rtcSession.overrideOutputAudioPort(.speaker)
+    }
+
     func send(_ event: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: event) else { return }
         dataChannel.sendData(RTCDataBuffer(data: data, isBinary: false))
@@ -148,6 +172,8 @@ final class RealtimeSession: NSObject {
     }
 
     func close() {
+        if let routeObserver { NotificationCenter.default.removeObserver(routeObserver) }
+        routeObserver = nil
         micTrack.isEnabled = false
         dataChannel.close()
         peerConnection.close()
