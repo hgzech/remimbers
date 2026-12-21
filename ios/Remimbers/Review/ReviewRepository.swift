@@ -48,6 +48,18 @@ enum ReviewRepository {
         return snap.data()?["feedbackOptIn"] as? Bool ?? false
     }
 
+    /// The languages the user speaks (`languages` in src/lib/settings.ts),
+    /// used to pin transcription. English when unset: an unpinned
+    /// transcriber translates rather than mis-hears.
+    static func languages(uid: String) async -> [String] {
+        guard let snap = try? await firestore()
+            .collection("users").document(uid).collection("settings").document("prefs")
+            .getDocument(), let codes = snap.data()?["languages"] as? [String]
+        else { return ["en"] }
+        let clean = codes.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
+        return clean.isEmpty ? ["en"] : Array(clean.prefix(4))
+    }
+
     private static func newCardsLeftToday(uid: String, now: Date, perDay: Int) async -> Int {
         guard perDay > 0 else { return 0 }
         let snap = try? await cardsCollection(uid: uid)
@@ -117,6 +129,14 @@ enum ReviewRepository {
         var llmJudgedCorrect: Bool?
         var userAnswerTranscript: String?
         var llmRationale: String?
+        /// Everything the user said on the card, in order - not just the
+        /// first utterance. Voice only.
+        var userTurnTranscripts: [String]?
+        /// What the grader says it heard as the answer. Voice only.
+        var llmHeardAnswer: String?
+        /// The answer-blind check on the transcript: attempt, gave_up or
+        /// unavailable. Voice only.
+        var witness: String?
         var afterRollback = false
         var replacesReviewId: String?
         var restartCount = 0
@@ -143,6 +163,9 @@ enum ReviewRepository {
             "llmJudgedCorrect": telemetry.llmJudgedCorrect ?? NSNull(),
             "userAnswerTranscript": telemetry.userAnswerTranscript ?? NSNull(),
             "llmRationale": telemetry.llmRationale ?? NSNull(),
+            "userTurnTranscripts": telemetry.userTurnTranscripts ?? NSNull(),
+            "llmHeardAnswer": telemetry.llmHeardAnswer ?? NSNull(),
+            "witness": telemetry.witness ?? NSNull(),
             "reviewedAt": Timestamp(date: now),
             "syncedAt": FieldValue.serverTimestamp(),
             "durationMs": durationMs,

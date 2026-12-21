@@ -16,9 +16,25 @@ private struct LastGrade {
     var turnAssistant: [String]
 }
 
-/// Mirrors `src/routes/VoiceReview.tsx` in full: connect, ask, grade,
+/// One thing the user said, as the server's turn detection cut it.
+private struct UserTurn {
+    let itemId: String
+    /// nil until the transcriber has reported; "" when it heard no words.
+    var transcript: String?
+    var failed = false
+}
+
+/// Began as a mirror of `src/routes/VoiceReview.tsx`: connect, ask, grade,
 /// repeat, plus the restart_card/go_back_to_previous_card recovery tools
 /// and opt-in feedback capture (DESIGN.md sections 3.2 and 4.5).
+///
+/// It has since gone further than the web version on turn-taking. The
+/// grader holds the card's answer while the user is still thinking, so:
+/// - it may stay silent on an unfinished answer (wait_for_answer), and is
+///   nudged to ask "Still thinking?" if the quiet goes on;
+/// - no verdict stands, and no grade is saved, unless a second check that
+///   never sees the answer (the "witness") finds an actual attempt in the
+///   transcript of what the user said.
 @MainActor
 final class VoiceReviewViewModel: ObservableObject {
     @Published var phase: VoicePhase = .idle
@@ -28,8 +44,9 @@ final class VoiceReviewViewModel: ObservableObject {
     @Published var nextDue: Flashcard?
 
     private var uid = ""
-    // No language picker built yet on iOS (web default - src/lib/settings.ts
-    // DEFAULT_LANGUAGES). The Realtime API rejects an empty array here.
+    // No language picker on iOS yet: this is read from the setting the web
+    // app writes (src/lib/settings.ts), English when unset. The Realtime API
+    // rejects an empty array here.
     private var languages: [String] = ["en"]
     private var feedbackOptIn = false
     private var queue: [Flashcard] = []
@@ -46,12 +63,27 @@ final class VoiceReviewViewModel: ObservableObject {
     private var pendingReplacement: (cardId: String, reviewId: String)?
     private var restarts: (cardId: String, count: Int)?
 
+    // Turn-taking state. `cardEpoch` changes whenever the card in flight
+    // is (re)started, so work that finishes late can tell it is stale.
+    private var cardEpoch = 0
+    private var userTurns: [UserTurn] = []
+    private var userSpeaking = false
+    private var activeResponseId: String?
+    private var nudgeTask: Task<Void, Never>?
+    private var nudged = false
+    private var lastVerdict: String?
+    private var witnessTask: Task<VoiceReviewPrompt.Witness, Never>?
+    private var witnessResponseIds = Set<String>()
+    private var witnessWaiters: [String: CheckedContinuation<String?, Never>] = [:]
+
     func loadQueue(uid: String) async {
         self.uid = uid
         async let newPerDay = ReviewRepository.newCardsPerDay(uid: uid)
         async let optIn = ReviewRepository.feedbackOptIn(uid: uid)
-        let (perDay, feedback) = await (newPerDay, optIn)
+        async let spoken = ReviewRepository.languages(uid: uid)
+        let (perDay, feedback, langs) = await (newPerDay, optIn, spoken)
         feedbackOptIn = feedback
+        languages = langs
         queue = await ReviewRepository.fetchDueCards(uid: uid, now: Date(), newPerDay: perDay)
         remaining = queue.count
     }
@@ -101,7 +133,7 @@ final class VoiceReviewViewModel: ObservableObject {
             )
             session = newSession
 
-            var tools: [[String: Any]] = [VoiceReviewPrompt.recordGradeTool, VoiceReviewPrompt.restartTool, VoiceReviewPrompt.goBackTool]
+            var tools: [[String: Any]] = [VoiceReviewPrompt.recordGradeTool, VoiceReviewPrompt.waitTool, VoiceReviewPrompt.restartTool, VoiceReviewPrompt.goBackTool]
             if feedbackOptIn { tools.append(VoiceReviewPrompt.recordFeedbackTool) }
 
             newSession.send([
@@ -112,7 +144,8 @@ final class VoiceReviewViewModel: ObservableObject {
                     "tools": tools,
                     "audio": [
                         "input": [
-                            "turn_detection": ["type": "server_vad"],
+                            "turn_detection": VoiceReviewPrompt.turnDetection,
+                            "noise_reduction": VoiceReviewPrompt.noiseReduction,
                             "transcription": ["model": "gpt-transcribe", "languages": languages],
                         ],
                     ],
@@ -139,30 +172,30 @@ final class VoiceReviewViewModel: ObservableObject {
     /// Start a card by injecting ONLY the front (DESIGN.md section 4.2) -
     /// the back follows once the model has actually asked the question, so
     /// it cannot skip ahead to grading on the spot.
-    private func injectCard(_ card: Flashcard, justGraded: Bool = false) {
+    private func injectCard(_ card: Flashcard, justGraded: Bool = false, preface: String? = nil) {
         guard session != nil else { return }
         cardShownAt = Date()
         backInjected = false
         turnUser = []
         turnAssistant = []
+        resetTurnTaking()
 
-        let ambiguity = justGraded
-            ? "\nThe previous card was graded a moment ago. If, BEFORE answering " +
-              "this question, the user says something went wrong, they may mean " +
-              "either card: ask once, \"This one, or the last one?\"" +
-              (feedbackOptIn ? " (adding \"- and what went wrong?\")" : "") +
-              ", then call restart_card or go_back_to_previous_card to match their " +
-              "answer - their answer is the confirmation. Once they have answered " +
-              "this question, restart_card is the default again."
-            : ""
-
-        sendSystemText(
-            "New card. cardId: \"\(card.id ?? "")\"\n" +
-            "Question (front): \(card.front)\n" +
-            "Ask this question now. You have NOT been given the answer yet - it follows once you have asked." +
-            ambiguity
-        )
+        sendSystemText(VoiceReviewPrompt.questionText(
+            cardId: card.id ?? "", front: card.front, preface: preface,
+            justGraded: justGraded, feedbackOptIn: feedbackOptIn
+        ))
         session?.send(["type": "response.create"])
+    }
+
+    /// A fresh start for everything that tracks the answer in flight.
+    private func resetTurnTaking() {
+        cardEpoch += 1
+        userTurns = []
+        nudgeTask?.cancel()
+        nudgeTask = nil
+        nudged = false
+        lastVerdict = nil
+        witnessTask = nil
     }
 
     /// Drop the finished card's messages (DESIGN.md section 4.2 - the
@@ -205,50 +238,97 @@ final class VoiceReviewViewModel: ObservableObject {
             assistantTranscript: turnAssistant.isEmpty ? nil : turnAssistant.joined(separator: "\n"),
             realtimeModel: "gpt-realtime-2.1",
             transcribeModel: "gpt-transcribe",
-            promptVersion: "2026-10-20.1+fb"
+            promptVersion: VoiceReviewPrompt.promptVersion + (feedbackOptIn ? "+fb" : "")
         )
     }
 
     private func handleEvent(_ event: [String: Any]) {
         guard let type = event["type"] as? String else { return }
         switch type {
-        case "conversation.item.created":
-            if let item = event["item"] as? [String: Any], item["type"] as? String == "message", let id = item["id"] as? String {
+        case "conversation.item.created", "conversation.item.added":
+            if let item = event["item"] as? [String: Any], item["type"] as? String == "message",
+               let id = item["id"] as? String, !itemIds.contains(id) {
                 itemIds.append(id)
             }
+        case "input_audio_buffer.speech_started":
+            userSpeaking = true
+            nudgeTask?.cancel()
+        case "input_audio_buffer.speech_stopped":
+            userSpeaking = false
+        case "input_audio_buffer.committed":
+            if let id = event["item_id"] as? String, !userTurns.contains(where: { $0.itemId == id }) {
+                userTurns.append(UserTurn(itemId: id))
+            }
         case "conversation.item.input_audio_transcription.completed":
-            if let transcript = event["transcript"] as? String, !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
-                turnUser.append(transcript.trimmingCharacters(in: .whitespaces))
+            let transcript = (event["transcript"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            settleTurn(event["item_id"] as? String, transcript: transcript, failed: false)
+            if !transcript.isEmpty { turnUser.append(transcript) }
+        case "conversation.item.input_audio_transcription.failed":
+            settleTurn(event["item_id"] as? String, transcript: "", failed: true)
+        case "response.created":
+            guard let response = event["response"] as? [String: Any], let id = response["id"] as? String else { break }
+            if (response["metadata"] as? [String: Any])?["purpose"] as? String == "witness" {
+                witnessResponseIds.insert(id)
+            } else {
+                activeResponseId = id
             }
         case "response.done":
+            let response = event["response"] as? [String: Any] ?? [:]
+            let id = response["id"] as? String ?? ""
+            let metadata = response["metadata"] as? [String: Any]
+            if witnessResponseIds.remove(id) != nil || metadata?["purpose"] as? String == "witness" {
+                let text = VoiceReviewPrompt.responseText((response["output"] as? [[String: Any]]) ?? [])
+                if let key = metadata?["id"] as? String {
+                    witnessWaiters.removeValue(forKey: key)?.resume(returning: text.isEmpty ? nil : text)
+                }
+                break
+            }
+            if activeResponseId == id { activeResponseId = nil }
             handleResponseDone(event)
         case "error":
-            let message = (event["error"] as? [String: Any])?["message"] as? String ?? "Realtime error"
-            errorMessage = message
+            let error = event["error"] as? [String: Any]
+            // Errors answering our own housekeeping events (the witness
+            // check, cutting a reply short) are not the user's problem.
+            if let source = error?["event_id"] as? String {
+                if source.hasPrefix("witness-") {
+                    witnessWaiters.removeValue(forKey: String(source.dropFirst("witness-".count)))?.resume(returning: nil)
+                    break
+                }
+                if source.hasPrefix("quiet-") { break }
+            }
+            errorMessage = error?["message"] as? String ?? "Realtime error"
         default:
             break
+        }
+    }
+
+    private func settleTurn(_ itemId: String?, transcript: String, failed: Bool) {
+        guard let itemId else { return }
+        if let index = userTurns.firstIndex(where: { $0.itemId == itemId }) {
+            userTurns[index].transcript = transcript
+            userTurns[index].failed = failed
+        } else {
+            userTurns.append(UserTurn(itemId: itemId, transcript: transcript, failed: failed))
         }
     }
 
     private func handleResponseDone(_ event: [String: Any]) {
         let output = ((event["response"] as? [String: Any])?["output"] as? [[String: Any]]) ?? []
 
-        for item in output {
-            for part in (item["content"] as? [[String: Any]]) ?? [] {
-                if let spoken = part["transcript"] as? String, !spoken.trimmingCharacters(in: .whitespaces).isEmpty {
-                    turnAssistant.append(spoken.trimmingCharacters(in: .whitespaces))
-                }
-            }
-        }
+        let spoken = VoiceReviewPrompt.responseText(output)
+        if !spoken.isEmpty { turnAssistant.append(spoken) }
 
-        let calls = output.filter { $0["type"] as? String == "function_call" }
+        // A call that was cut off mid-generation has no usable arguments.
+        let calls = output.filter {
+            $0["type"] as? String == "function_call" && ($0["status"] as? String ?? "completed") == "completed"
+        }
         let recovery = calls.first { $0["name"] as? String == "restart_card" }
             ?? calls.first { $0["name"] as? String == "go_back_to_previous_card" }
 
         var handled = false
         for call in calls {
             guard let name = call["name"] as? String,
-                  ["record_grade", "restart_card", "go_back_to_previous_card", "record_feedback"].contains(name)
+                  ["record_grade", "wait_for_answer", "restart_card", "go_back_to_previous_card", "record_feedback"].contains(name)
             else { continue }
 
             if let recovery, !(call["call_id"] as? String == recovery["call_id"] as? String) {
@@ -256,6 +336,7 @@ final class VoiceReviewViewModel: ObservableObject {
             } else {
                 switch name {
                 case "record_grade": handleRecordGrade(call)
+                case "wait_for_answer": handleWait(call)
                 case "restart_card": handleRestart(call)
                 case "go_back_to_previous_card": handleGoBack(call)
                 default: handleRecordFeedback(call)
@@ -264,12 +345,151 @@ final class VoiceReviewViewModel: ObservableObject {
             handled = true
         }
 
-        guard !handled, backInjected == false, let card = queue.first else { return }
-        backInjected = true
-        sendSystemText(
-            "The correct answer (back) for the card you just asked is: \(card.back)\n" +
-            "Keep it to yourself until the user has answered, then judge their spoken answer against it and follow the rating rules."
+        guard !handled, let card = queue.first else { return }
+        if !backInjected {
+            backInjected = true
+            sendSystemText(VoiceReviewPrompt.answerText(back: card.back))
+        } else if !spoken.isEmpty, VoiceReviewPrompt.looksLikeVerdict(spoken) {
+            verdictSpoken(spoken, card: card)
+        }
+    }
+
+    // MARK: - Waiting on an unfinished answer
+
+    /// The model chose to keep listening. It gets no turn from this - the
+    /// user's next words give it one - but if the quiet goes on, it is asked
+    /// to check in, once per card.
+    private func handleWait(_ item: [String: Any]) {
+        guard let callId = item["call_id"] as? String, !handledCallIds.contains(callId) else { return }
+        handledCallIds.insert(callId)
+        replyToTool(callId, ["ok": true])
+
+        let argsString = item["arguments"] as? String ?? "{}"
+        let args = (try? JSONSerialization.jsonObject(with: Data(argsString.utf8)) as? [String: Any]) ?? [:]
+        nudgeTask?.cancel()
+        guard !nudged, let delay = VoiceReviewPrompt.nudgeDelay(reason: args["reason"] as? String ?? "") else { return }
+
+        let epoch = cardEpoch
+        nudgeTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard let self, !Task.isCancelled, epoch == self.cardEpoch, self.phase == .active,
+                  !self.userSpeaking, self.activeResponseId == nil
+            else { return }
+            self.nudged = true
+            self.sendSystemText(VoiceReviewPrompt.nudgeText)
+            self.session?.send(["type": "response.create"])
+        }
+    }
+
+    // MARK: - The witness: did the user actually answer?
+
+    /// What the user said on this card that the transcriber made words of.
+    private var said: [String] {
+        userTurns.compactMap { $0.transcript }.filter { !$0.isEmpty }
+    }
+
+    /// Check the transcript for an actual attempt, without the card's
+    /// answer in sight. Runs at most once per (re)start of a card; the
+    /// result is reused by record_grade.
+    private func witness(for card: Flashcard) -> Task<VoiceReviewPrompt.Witness, Never> {
+        if let witnessTask { return witnessTask }
+        let epoch = cardEpoch
+        let task = Task { [weak self] () -> VoiceReviewPrompt.Witness in
+            guard let self else { return .unavailable }
+            // The transcript of the last thing said trails the model's reply.
+            let deadline = Date().addingTimeInterval(1.5)
+            while self.userTurns.contains(where: { $0.transcript == nil }), Date() < deadline, epoch == self.cardEpoch {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+            guard epoch == self.cardEpoch else { return .unavailable }
+
+            let said = self.said
+            if said.isEmpty {
+                // "Nothing" only when every turn is accounted for and empty.
+                // Anything less certain lets the verdict through, flagged.
+                let unsure = self.userTurns.isEmpty || self.userTurns.contains { $0.transcript == nil || $0.failed }
+                return unsure ? .unavailable : .nothing
+            }
+            guard let reply = await self.askWitness(front: card.front, utterances: said) else { return .unavailable }
+            return VoiceReviewPrompt.parseWitness(reply)
+        }
+        witnessTask = task
+        return task
+    }
+
+    private func askWitness(front: String, utterances: [String]) async -> String? {
+        guard let session else { return nil }
+        let id = UUID().uuidString
+        var request = VoiceReviewPrompt.witnessRequest(front: front, utterances: utterances, id: id)
+        request["event_id"] = "witness-\(id)"
+        return await withCheckedContinuation { continuation in
+            witnessWaiters[id] = continuation
+            session.send(request)
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                self?.witnessWaiters.removeValue(forKey: id)?.resume(returning: nil)
+            }
+        }
+    }
+
+    /// The model has pronounced a verdict. Check, while it is still being
+    /// spoken, that the user said something to pronounce on.
+    private func verdictSpoken(_ spoken: String, card: Flashcard) {
+        lastVerdict = spoken
+        let epoch = cardEpoch
+        let check = witness(for: card)
+        Task { [weak self] in
+            let result = await check.value
+            guard let self, epoch == self.cardEpoch, self.phase == .active else { return }
+            let correct = VoiceReviewPrompt.saysCorrect(spoken)
+            if !result.supports(correct: correct) {
+                self.rejectVerdict(witness: result, leaked: !correct)
+            }
+        }
+    }
+
+    /// Take back a verdict given on something that was not an answer.
+    /// Nothing has been logged for the card, so nothing is undone.
+    ///
+    /// `leaked` says whether the verdict gave the answer away. If not
+    /// ("Correct..."), the card simply carries on. If it did, the card
+    /// cannot be fairly answered now, so it goes to the back of the queue
+    /// ungraded.
+    private func rejectVerdict(witness: VoiceReviewPrompt.Witness, leaked: Bool) {
+        guard let card = queue.first, session != nil else { return }
+
+        if activeResponseId != nil {
+            session?.send(["type": "response.cancel", "event_id": "quiet-cancel-\(cardEpoch)"])
+        }
+        session?.send(["type": "output_audio_buffer.clear", "event_id": "quiet-clear-\(cardEpoch)"])
+
+        fileFeedback(
+            kind: "witness",
+            transcript: "auto: verdict without an answer (\(witness.rawValue)\(leaked ? ", answer given away" : "")): \(lastVerdict ?? "")",
+            card: card, reviewId: nil, turnUser: turnUser, turnAssistant: turnAssistant
         )
+        restarts = (card.id ?? "", restarts?.cardId == card.id ? restarts!.count + 1 : 1)
+
+        clearHistory()
+        if !leaked {
+            resumeCard(card)
+        } else if queue.count > 1 {
+            queue = Array(queue.dropFirst()) + [card]
+            restarts = nil
+            injectCard(queue[0], preface: "Sorry - I jumped in too early. We'll come back to that one.")
+        } else {
+            injectCard(card, preface: "Sorry - I jumped in too early. Let's try that one again.")
+        }
+    }
+
+    /// Put the card back to "asked, not yet answered" without asking it
+    /// again: the model's memory of the discarded exchange is gone, so it
+    /// is handed the card afresh, both halves, and told where things stand.
+    private func resumeCard(_ card: Flashcard) {
+        resetTurnTaking()
+        backInjected = true
+        sendSystemText(VoiceReviewPrompt.resumeText(cardId: card.id ?? "", front: card.front, back: card.back))
+        session?.send(["type": "response.create"])
     }
 
     private func handleRecordGrade(_ item: [String: Any]) {
@@ -289,6 +509,30 @@ final class VoiceReviewViewModel: ObservableObject {
             return
         }
 
+        // No grade is saved on the grader's word alone: the witness has to
+        // have found an answer in what the user said. Usually this was
+        // settled while the verdict was being spoken, so nothing waits here.
+        nudgeTask?.cancel()
+        let judgedCorrect = args["judgedCorrect"] as? Bool
+        let epoch = cardEpoch
+        let check = witness(for: card)
+        Task { [weak self] in
+            let result = await check.value
+            guard let self else { return }
+            guard epoch == self.cardEpoch, self.phase == .active, self.queue.first?.id == card.id else {
+                self.replyToTool(callId, ["ok": false, "error": "Not logged: this card was started over."])
+                return
+            }
+            guard result.supports(correct: judgedCorrect ?? false) else {
+                self.replyToTool(callId, ["ok": false, "error": "Not logged: the user gave no answer on this card."])
+                self.rejectVerdict(witness: result, leaked: !(judgedCorrect ?? false))
+                return
+            }
+            self.commitGrade(callId: callId, card: card, rating: rating, args: args, witness: result)
+        }
+    }
+
+    private func commitGrade(callId: String, card: Flashcard, rating: Rating, args: [String: Any], witness: VoiceReviewPrompt.Witness) {
         let now = Date()
 
         let replacing = pendingReplacement?.cardId == card.id ? pendingReplacement?.reviewId : nil
@@ -304,10 +548,13 @@ final class VoiceReviewViewModel: ObservableObject {
             mode: "voice",
             revealMs: nil,
             llmJudgedCorrect: args["judgedCorrect"] as? Bool,
-            // The FIRST thing the user said on this card - the retrieval attempt,
-            // not whatever utterance happened to arrive last (see review.ts).
+            // The FIRST thing the user said on this card (see review.ts) -
+            // which may be "give me a second". The whole of it is below.
             userAnswerTranscript: turnUserBefore.first,
             llmRationale: args["rationale"] as? String,
+            userTurnTranscripts: turnUserBefore,
+            llmHeardAnswer: args["heardAnswer"] as? String,
+            witness: witness.rawValue,
             afterRollback: replacing != nil,
             replacesReviewId: replacing,
             restartCount: restartCount
@@ -334,6 +581,7 @@ final class VoiceReviewViewModel: ObservableObject {
         if let next = queue.first {
             injectCard(next, justGraded: true)
         } else {
+            resetTurnTaking()
             sendSystemText(
                 "That was the final card of the session - there is no next question. " +
                 "Say one short closing line and nothing more. Do not ask anything further and do not start another card."
@@ -424,6 +672,9 @@ final class VoiceReviewViewModel: ObservableObject {
     }
 
     private func finish(immediate: Bool = false) async {
+        nudgeTask?.cancel()
+        for (_, waiter) in witnessWaiters { waiter.resume(returning: nil) }
+        witnessWaiters = [:]
         if !immediate {
             session?.setMuted(true)
             await session?.waitForAudioIdle()
