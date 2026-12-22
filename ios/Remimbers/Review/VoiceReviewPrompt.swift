@@ -277,12 +277,14 @@ Reporting something that does not need the card redone - record_feedback:
     // MARK: - Turn-taking helpers (shared with Tools/voice-eval)
 
     /// Bumped whenever the prompt or the tools change; logged with feedback.
-    static let promptVersion = "2026-12-21.1"
+    static let promptVersion = "2026-12-22.1"
 
-    /// Turn detection that weighs whether the words sound finished, rather
-    /// than waiting for a fixed stretch of silence: quick after "625 BC",
-    /// patient after "hmm..." or a list that trails off.
-    static let turnDetection: [String: Any] = ["type": "semantic_vad", "eagerness": "auto"]
+    /// Plain silence-based turn detection, on purpose. Measured with
+    /// Tools/voice-eval (2026-12-22): it ends a turn 0.8-1.0 s after the last
+    /// word every time, where semantic_vad took 0.9-4.3 s and was slowest on
+    /// one-word replies like "Good." Ending a turn too early costs nothing
+    /// now: the model meets an unfinished answer with a silent wait_for_answer.
+    static let turnDetection: [String: Any] = ["type": "server_vad"]
 
     /// The app plays through the loudspeaker, so the mic is far-field.
     static let noiseReduction: [String: Any] = ["type": "far_field"]

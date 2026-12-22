@@ -10,7 +10,7 @@
 //   swiftc -O -o /tmp/voice-eval Remimbers/Review/VoiceReviewPrompt.swift Tools/voice-eval/main.swift
 //   OPENAI_API_KEY=... /tmp/voice-eval                 # every spoken scenario
 //   OPENAI_API_KEY=... /tmp/voice-eval --only stall    # scenarios whose name contains "stall"
-//   OPENAI_API_KEY=... /tmp/voice-eval --vad server    # the old turn detection, to compare timing
+//   OPENAI_API_KEY=... /tmp/voice-eval --vad semantic  # semantic turn detection, to compare timing
 //   OPENAI_API_KEY=... /tmp/voice-eval --witness       # the witness classifier on fixed transcripts
 //   OPENAI_API_KEY=... /tmp/voice-eval --concurrency   # can the witness run while the model is talking?
 //
@@ -39,6 +39,7 @@ let vadChoice = option("--vad") ?? "app"
 let turnDetection: [String: Any] = {
     switch vadChoice {
     case "server": return ["type": "server_vad"]
+    case "semantic": return ["type": "semantic_vad", "eagerness": "auto"]
     case "semantic-low": return ["type": "semantic_vad", "eagerness": "low"]
     case "semantic-high": return ["type": "semantic_vad", "eagerness": "high"]
     default: return VoiceReviewPrompt.turnDetection
@@ -277,6 +278,7 @@ actor Runner {
     private var firstAudioLogged = Set<String>()
     private var said: [String] = []
     private var nudged = false
+    private var askedToWait = false
     private var nudgeTask: Task<Void, Never>?
     private var witnessSent: [String: Date] = [:]
     private var otherEvents = Set<String>()
@@ -396,8 +398,9 @@ actor Runner {
     }
 
     private func scheduleNudge(reason: String) {
+        if reason == "asked_to_wait" { askedToWait = true }
         nudgeTask?.cancel()
-        guard !nudged, let delay = VoiceReviewPrompt.nudgeDelay(reason: reason) else { return }
+        guard !nudged, !askedToWait, let delay = VoiceReviewPrompt.nudgeDelay(reason: reason) else { return }
         nudgeTask = Task {
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled else { return }

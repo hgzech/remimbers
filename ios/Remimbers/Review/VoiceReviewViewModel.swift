@@ -71,6 +71,7 @@ final class VoiceReviewViewModel: ObservableObject {
     private var activeResponseId: String?
     private var nudgeTask: Task<Void, Never>?
     private var nudged = false
+    private var askedToWait = false
     private var lastVerdict: String?
     private var witnessTask: Task<VoiceReviewPrompt.Witness, Never>?
     private var witnessResponseIds = Set<String>()
@@ -194,6 +195,7 @@ final class VoiceReviewViewModel: ObservableObject {
         nudgeTask?.cancel()
         nudgeTask = nil
         nudged = false
+        askedToWait = false
         lastVerdict = nil
         witnessTask = nil
     }
@@ -366,8 +368,12 @@ final class VoiceReviewViewModel: ObservableObject {
 
         let argsString = item["arguments"] as? String ?? "{}"
         let args = (try? JSONSerialization.jsonObject(with: Data(argsString.utf8)) as? [String: Any]) ?? [:]
+        let reason = args["reason"] as? String ?? ""
+        // "Wait until I'm done" holds for the rest of the card, whatever
+        // reason the later waits give.
+        if reason == "asked_to_wait" { askedToWait = true }
         nudgeTask?.cancel()
-        guard !nudged, let delay = VoiceReviewPrompt.nudgeDelay(reason: args["reason"] as? String ?? "") else { return }
+        guard !nudged, !askedToWait, let delay = VoiceReviewPrompt.nudgeDelay(reason: reason) else { return }
 
         let epoch = cardEpoch
         nudgeTask = Task { [weak self] in
